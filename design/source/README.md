@@ -1,0 +1,1 @@
+The interface's code as it was when the pictures were taken, for reference only: it does not build from here. Start with `viewer/style.hpp` (colours), `viewer/map.cpp` (the map), `viewer/ui.cpp` (the rest of the Map tab), `studio/studio.cpp` (window, run bar, Code tab) and `studio/growth.cpp`.

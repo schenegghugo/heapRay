@@ -1,0 +1,51 @@
+# Traces the vars fixture, renders the viewer's first screen without a window, and checks that
+# the PNG is there and is not one flat colour.
+file(MAKE_DIRECTORY ${OUT})
+execute_process(COMMAND ${TRACE_TOOL} -o ${OUT}/vars.hrt --from main -- ${FIXTURE}
+                RESULT_VARIABLE rc OUTPUT_QUIET ERROR_QUIET)
+if(NOT rc EQUAL 0)
+  message(FATAL_ERROR "tracing failed: ${rc}")
+endif()
+file(REMOVE ${OUT}/screen.png)
+execute_process(COMMAND ${VIEW} --screenshot ${OUT}/screen.png --size 1280x800 --follow x ${OUT}/vars.hrt
+                RESULT_VARIABLE rc ERROR_VARIABLE err)
+if(rc EQUAL 77)
+  message("no Vulkan device: ${err}")
+  cmake_language(EXIT 77)
+endif()
+if(NOT rc EQUAL 0)
+  message(FATAL_ERROR "heapray-view failed (${rc}): ${err}")
+endif()
+file(SIZE ${OUT}/screen.png size)
+# 1280x800 RGBA, uncompressed: about 4 MB.
+if(size LESS 4000000)
+  message(FATAL_ERROR "screen.png is too small: ${size} bytes")
+endif()
+file(READ ${OUT}/screen.png head LIMIT 8 HEX)
+if(NOT head STREQUAL "89504e470d0a1a0a")
+  message(FATAL_ERROR "screen.png is not a PNG: ${head}")
+endif()
+# Not a flat image: sample bytes from the middle of the file.
+math(EXPR mid "${size} / 2")
+file(READ ${OUT}/screen.png sample OFFSET ${mid} LIMIT 200000 HEX)
+string(REGEX MATCHALL "[0-9a-f][0-9a-f]" bytes "${sample}")
+list(REMOVE_DUPLICATES bytes)
+list(LENGTH bytes distinct)
+if(distinct LESS 20)
+  message(FATAL_ERROR "screen.png looks flat: ${distinct} distinct byte values")
+endif()
+message("viewer screenshot ok: ${size} bytes, ${distinct} distinct byte values")
+
+# Closer: the pages and sticks of RAM, the TLBs, a page walk, on a machine that has them all.
+execute_process(COMMAND ${VIEW_TESTS} --save-machine ${OUT}/detailed.hrm RESULT_VARIABLE rc)
+if(NOT rc EQUAL 0)
+  message(FATAL_ERROR "cannot write the machine: ${rc}")
+endif()
+foreach(part ram dimm tlb walk)
+  file(REMOVE ${OUT}/${part}.png)
+  execute_process(COMMAND ${VIEW} --machine ${OUT}/detailed.hrm --focus ${part} --follow x --screenshot ${OUT}/${part}.png --size 1280x800 ${OUT}/vars.hrt
+                  RESULT_VARIABLE rc ERROR_VARIABLE err)
+  if(NOT rc EQUAL 0 OR NOT EXISTS ${OUT}/${part}.png)
+    message(FATAL_ERROR "--focus ${part} failed (${rc}): ${err}")
+  endif()
+endforeach()

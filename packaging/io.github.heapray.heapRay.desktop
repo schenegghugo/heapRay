@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=heapRay
+GenericName=C++ Learning Studio
+Comment=Write C++ and watch where your data goes: caches, RAM, and how your code grows
+Exec=heapray-studio %F
+Icon=io.github.heapray.heapRay
+Terminal=false
+Categories=Development;Education;IDE;ComputerScience;
+Keywords=C++;cpp;memory;cache;complexity;learning;compiler;
+MimeType=text/x-c++src;text/x-c++hdr;text/x-csrc;text/x-chdr;
+StartupWMClass=io.github.heapray.heapRay

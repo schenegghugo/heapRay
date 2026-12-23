@@ -1,0 +1,7 @@
+build*/
+*.hrm
+*.hrt
+.flatpak-builder/
+!tests/data/*.hrm
+!tests/data/*.hrt
+design/heapray-design.zip

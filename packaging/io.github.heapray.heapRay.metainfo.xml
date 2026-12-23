@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Before a Flathub submission: add <url type="homepage">, <url type="vcs-browser"> and
+     <screenshots> (design/screens/*.png, served from the public repository). See docs/PACKAGING.md. -->
+<component type="desktop-application">
+  <id>io.github.heapray.heapRay</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>heapRay</name>
+  <summary>Write C++ and watch where your data goes</summary>
+  <developer id="io.github.heapray">
+    <name>The heapRay authors</name>
+  </developer>
+  <description>
+    <p>
+      heapRay is a small C++ studio for beginners. It runs your program and records every step,
+      then shows where each variable lives in your computer and how long each access waited:
+      in the core, in the caches, in RAM.
+    </p>
+    <ul>
+      <li>Code: an editor with suggestions, errors explained in plain words, and a note under the names that come from the standard library</li>
+      <li>Map: step through the run and follow a variable as it travels between RAM, the caches and the core</li>
+      <li>Growth: check that a function slows down the way you expect, such as O(n log n), and see what a change to the code saved</li>
+      <li>Helper: needless copies, loops against memory order and other costly habits, each with a fix to apply</li>
+    </ul>
+    <p>
+      The compiler and its tools come with the app: nothing else needs to be installed.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.heapray.heapRay.desktop</launchable>
+  <provides>
+    <binary>heapray-studio</binary>
+  </provides>
+  <categories>
+    <category>Development</category>
+    <category>Education</category>
+  </categories>
+  <requires>
+    <display_length compare="ge">1024</display_length>
+  </requires>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.18.0" date="2026-12-22">
+      <description>
+        <p>A start menu with the last programs and the examples, and a guided tour that shows each part of heapRay in turn. The panes can be resized.</p>
+      </description>
+    </release>
+    <release version="0.16.0" date="2026-12-21">
+      <description>
+        <p>First packaged version: names from std marked in the editor, the Growth tab compares a measurement with the one before.</p>
+      </description>
+    </release>
+  </releases>
+</component>

@@ -1,0 +1,7 @@
+ImGuiColorTextEdit v1.93.1 (MIT, see LICENSE), the goossens fork, from
+https://github.com/goossens/ImGuiColorTextEdit/archive/refs/tags/v1.93.1.tar.gz
+sha256 c19d0e08a605b2a66648bb184273f6f6efde8d9fcfc36db6888dc6c9d8f73005
+Only the editor and its languages (not TextDiff, extras or the example), unmodified but for two lines:
+LineFold::foldAroundLine folded the line asked about instead of the one that starts its block;
+renderSquiggle showed its tooltip through a menu open over the text (now only when its window is hovered).
+Its version follows Dear ImGui's: update both together.

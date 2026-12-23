@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- heapRay: memory as a grid of cells, and a ray that finds one of them. -->
+  <rect x="8" y="8" width="112" height="112" rx="22" fill="#0f0f0f"/>
+  <g fill="#3a3a3a">
+    <rect x="30" y="58" width="16" height="16" rx="2"/>
+    <rect x="50" y="58" width="16" height="16" rx="2"/>
+    <rect x="70" y="58" width="16" height="16" rx="2"/>
+    <rect x="90" y="58" width="16" height="16" rx="2"/>
+    <rect x="30" y="78" width="16" height="16" rx="2"/>
+    <rect x="50" y="78" width="16" height="16" rx="2"/>
+    <rect x="90" y="78" width="16" height="16" rx="2"/>
+    <rect x="30" y="98" width="16" height="10" rx="2"/>
+    <rect x="50" y="98" width="16" height="10" rx="2"/>
+    <rect x="70" y="98" width="16" height="10" rx="2"/>
+    <rect x="90" y="98" width="16" height="10" rx="2"/>
+  </g>
+  <path d="M24 20 L74 80" stroke="#ffe500" stroke-width="6" stroke-linecap="round"/>
+  <rect x="70" y="78" width="16" height="16" rx="2" fill="#ffe500"/>
+  <circle cx="24" cy="20" r="6" fill="#ffe500"/>
+</svg>

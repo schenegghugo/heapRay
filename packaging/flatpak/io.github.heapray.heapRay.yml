@@ -1,0 +1,105 @@
+# heapRay as a Flatpak. Build and install it for yourself (see docs/PACKAGING.md):
+#   flatpak run org.flatpak.Builder --user --install --install-deps-from=flathub --force-clean \
+#       build-flatpak packaging/flatpak/io.github.heapray.heapRay.yml
+#
+# The runtime is the SDK itself, not only the Platform: learners compile their programs inside
+# the sandbox, so g++, the C++ library's headers and the linker must be there at run time (as for
+# the IDEs on Flathub). clang, clangd and clang-tidy come from the LLVM extension, copied in at
+# build time, since an SDK extension is not there when the app runs.
+id: io.github.heapray.heapRay
+runtime: org.freedesktop.Sdk
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.llvm23
+command: heapray-studio
+
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri            # Vulkan, for the window
+  # An editor for your own code, in folders of your choice: its Open folder dialog is its own.
+  - --filesystem=home
+
+cleanup:
+  - /include
+  - /lib/cmake
+  - /lib/pkgconfig
+  - /opt-dynamorio          # the whole of DynamoRIO, only to build the tracer against
+
+modules:
+  # clang, clangd and clang-tidy, with the libraries they need and clang's own headers.
+  - name: llvm-tools
+    buildsystem: simple
+    build-commands:
+      - |
+        set -e
+        L=/usr/lib/sdk/llvm23
+        mkdir -p /app/bin /app/lib
+        for tool in clang clang++ clangd clang-tidy; do cp -a "$L/bin/$tool" /app/bin/; done
+        real=$(readlink -f "$L/bin/clang"); cp -a "$real" /app/bin/
+        for bin in "$real" "$L/bin/clangd" "$L/bin/clang-tidy"; do
+          ldd "$bin" | awk '{print $3}' | grep "^$L/" | while read -r lib; do
+            cp -a "$lib" /app/lib/
+            base=$(basename "$lib"); target=$(readlink -f "$lib")
+            [ "$target" != "$lib" ] && cp -a "$target" /app/lib/ || true
+          done
+        done
+        cp -a "$L/lib/clang" /app/lib/
+        cp "$L/LICENSE.TXT" /app/lib/clang/ 2>/dev/null || true
+
+  # The window: GLFW, with Wayland and X11.
+  - name: glfw
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_SHARED_LIBS=ON
+      - -DGLFW_BUILD_WAYLAND=ON
+      - -DGLFW_BUILD_X11=ON
+      - -DGLFW_BUILD_EXAMPLES=OFF
+      - -DGLFW_BUILD_TESTS=OFF
+      - -DGLFW_BUILD_DOCS=OFF
+    sources:
+      - type: archive
+        url: https://github.com/glfw/glfw/archive/refs/tags/3.4.tar.gz
+        sha256: c038d34200234d071fae9345bc455e4a8f2f544ab60150765d7704e08f3dac01
+
+  # DynamoRIO, the tracer's engine: the same weekly build as the dev box (distrobox.ini). It is
+  # unpacked whole to build against, then removed (cleanup above); heapRay's install keeps the
+  # few files it needs in /app/lib/heapray/dynamorio. Flathub will want it built from source.
+  - name: dynamorio
+    buildsystem: simple
+    build-options:
+      no-debuginfo: true   # prebuilt, read-only files: left as they are
+      strip: false
+    build-commands:
+      - mkdir -p /app/opt-dynamorio
+      - cp -a . /app/opt-dynamorio/
+      - chmod -R u+w /app/opt-dynamorio
+    sources:
+      - type: archive
+        url: https://github.com/DynamoRIO/dynamorio/releases/download/cronbuild-11.92.20798/DynamoRIO-Linux-11.92.20798.tar.gz
+        sha256: f1025227e6c84bd86048e3e5491c68d53df3bb8c9168dbb3e6d25925aace0a88
+
+  - name: heapray
+    buildsystem: cmake-ninja
+    build-options:
+      strip: false         # it would also strip DynamoRIO's files, which drrun runs as they are
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_TESTING=OFF
+      - -DHEAPRAY_BUNDLE_DYNAMORIO=ON
+      - -DDynamoRIO_DIR=/app/opt-dynamorio/cmake
+    post-install:
+      - install -Dm644 LICENSE /app/share/licenses/io.github.heapray.heapRay/LICENSE
+      - install -Dm644 THIRD_PARTY.md /app/share/licenses/io.github.heapray.heapRay/THIRD_PARTY.md
+    sources:
+      - type: dir
+        path: ../..
+        skip:
+          - build
+          - build-clang
+          - build-flatpak
+          - .flatpak-builder
+          - design
